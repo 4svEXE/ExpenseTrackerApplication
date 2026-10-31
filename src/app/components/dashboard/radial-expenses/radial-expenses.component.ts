@@ -38,7 +38,7 @@ interface CategoryScore {
             <circle cx="50" cy="50" r="40" fill="transparent" stroke="#f1f5f9" stroke-width="12" />
             
             <!-- Category Segments -->
-            <circle *ngFor="let seg of segments()"
+            <circle *ngFor="let seg of segments(); trackBy: trackByCategory"
                     cx="50" cy="50" r="40"
                     fill="transparent"
                     [attr.stroke]="seg.color"
@@ -59,7 +59,7 @@ interface CategoryScore {
 
         <!-- Legend -->
         <div class="flex-1 w-full space-y-3">
-          <div *ngFor="let seg of segments().slice(0, 5)" class="flex items-center justify-between group">
+          <div *ngFor="let seg of topSegments(); trackBy: trackByCategory" class="flex items-center justify-between group">
             <div class="flex items-center gap-3">
               <div class="w-3 h-3 rounded-full" [style.background-color]="seg.color"></div>
               <span class="text-sm font-bold text-slate-700 group-hover:text-black transition-colors">{{ seg.category }}</span>
@@ -142,6 +142,12 @@ export class RadialExpensesComponent {
       return seg;
     });
   });
+
+  topSegments = computed(() => this.segments().slice(0, 5));
+
+  trackByCategory(index: number, item: CategoryScore): string {
+    return item.category;
+  }
 
   getDashArray(percentage: number): string {
     const circumference = 2 * Math.PI * 40;

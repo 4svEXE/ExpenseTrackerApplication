@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { FinanceDataService } from '../../../services/finance-data.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -23,7 +23,7 @@ import { MonthlyStatementComponent } from '../monthly-statement/monthly-statemen
             <img [src]="financeData.userSettings().avatarUrl" alt="U" class="w-full h-full object-cover" />
           </div>
           <i class="fa-solid fa-user-circle opacity-50" *ngIf="!financeData.userSettings().avatarUrl"></i>
-          Привіт, {{ userName }}!
+          Привіт, {{ userName() }}!
           
           <button (click)="showMonthlyStatement.set(true)" 
                   class="ml-auto w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 flex items-center justify-center transition-all group active:scale-95"
@@ -39,29 +39,29 @@ import { MonthlyStatementComponent } from '../monthly-statement/monthly-statemen
         <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-8 mt-6">
           <div class="stats-item">
             <div class="text-neutral-400 text-[10px] md:text-xs mb-1 uppercase tracking-wider font-semibold">Баланс Карток</div>
-            <div class="text-3xl md:text-4xl font-bold text-white">{{ totalBalance | currency:userCurrency:'symbol-narrow':'1.0-0' }}</div>
+            <div class="text-3xl md:text-4xl font-bold text-white">{{ totalBalance() | currency:userCurrency():'symbol-narrow':'1.0-0' }}</div>
           </div>
           <div class="hidden md:block h-12 w-px bg-white/10"></div>
           <div class="stats-item">
             <div class="text-neutral-400 text-[10px] md:text-xs mb-1 uppercase tracking-wider font-semibold">Зароблено за місяць</div>
-            <div class="text-xl md:text-2xl font-semibold opacity-90 text-white">{{ factTotal | currency:userCurrency:'symbol-narrow':'1.0-0' }}</div>
+            <div class="text-xl md:text-2xl font-semibold opacity-90 text-white">{{ factTotal() | currency:userCurrency():'symbol-narrow':'1.0-0' }}</div>
           </div>
           <div class="hidden md:block h-12 w-px bg-white/10"></div>
           <div class="stats-item">
             <div class="text-neutral-400 text-[10px] md:text-xs mb-1 uppercase tracking-wider font-semibold">План на місяць</div>
-            <div class="text-xl md:text-2xl font-semibold opacity-90 text-white">{{ planTotal | currency:userCurrency:'symbol-narrow':'1.0-0' }}</div>
+            <div class="text-xl md:text-2xl font-semibold opacity-90 text-white">{{ planTotal() | currency:userCurrency():'symbol-narrow':'1.0-0' }}</div>
           </div>
         </div>
 
         <div class="mt-8">
           <div class="flex justify-between text-xs md:text-sm font-bold text-white mb-2 uppercase tracking-wide">
             <span>Прогрес до мети</span>
-            <span>{{ progressPercentage | number:'1.1-1' }}%</span>
+            <span>{{ progressPercentage() | number:'1.1-1' }}%</span>
           </div>
           <div class="h-3 w-full bg-white/20 rounded-full overflow-hidden backdrop-blur-sm border border-white/10">
             <div 
               class="h-full bg-emerald-400 shadow-[0_0_15px_rgba(52,211,153,0.6)] rounded-full transition-all duration-1000 ease-out"
-              [style.width.%]="visualProgress"
+              [style.width.%]="visualProgress()"
             ></div>
           </div>
         </div>
@@ -91,35 +91,23 @@ export class FinancialAssistantComponent {
   currentDate = new Date();
   showMonthlyStatement = signal(false);
 
-  get userName() {
-    return this.financeData.userSettings().name;
-  }
+  userName = computed(() => this.financeData.userSettings().name);
+  userCurrency = computed(() => this.financeData.userSettings().currency);
 
-  get userCurrency() {
-    return this.financeData.userSettings().currency;
-  }
-
-  get planTotal() {
+  planTotal = computed(() => {
     const plansTotal = this.financeData.getMonthlyIncomePlanTotal();
     const goal = Number(this.financeData.userSettings().monthlyIncomeGoal) || 0;
     return Math.max(plansTotal, goal);
-  }
+  });
 
-  get factTotal() {
-    return this.financeData.getMonthlyIncomeFactTotal();
-  }
+  factTotal = computed(() => this.financeData.getMonthlyIncomeFactTotal());
+  totalBalance = computed(() => this.financeData.totalBalance());
 
-  get totalBalance() {
-    return this.financeData.totalBalance();
-  }
-
-  get progressPercentage() {
-    const p = this.planTotal;
+  progressPercentage = computed(() => {
+    const p = this.planTotal();
     if (p === 0) return 0;
-    return (this.factTotal / p) * 100;
-  }
+    return (this.factTotal() / p) * 100;
+  });
 
-  get visualProgress() {
-    return Math.min(this.progressPercentage, 100);
-  }
+  visualProgress = computed(() => Math.min(this.progressPercentage(), 100));
 }

@@ -434,6 +434,61 @@
                 <div *ngIf="activeCategory === 'integrations'"
                     class="space-y-6 animate-in slide-in-from-right-4 duration-300">
                     
+                    <!-- Minimalist Dev OS Integration (Firebase) -->
+                    <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 md:p-8 shadow-xl text-white relative overflow-hidden border border-indigo-500/20">
+                        <div class="absolute -right-12 -top-12 w-44 h-44 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="absolute -left-12 -bottom-12 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                        <div class="flex items-center justify-between mb-4 relative z-10">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-400">
+                                    <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-sm font-black uppercase tracking-widest text-white">DevOS Sync</h3>
+                                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider"
+                                              [ngClass]="{
+                                                'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30': financeData.firebaseSync.syncStatus() === 'connected',
+                                                'bg-amber-500/20 text-amber-300 border border-amber-500/30': financeData.firebaseSync.syncStatus() === 'syncing',
+                                                'bg-rose-500/20 text-rose-300 border border-rose-500/30': financeData.firebaseSync.syncStatus() === 'error',
+                                                'bg-slate-700 text-slate-300': financeData.firebaseSync.syncStatus() === 'idle'
+                                              }">
+                                            {{ financeData.firebaseSync.syncStatus() === 'connected' ? 'Активно' : (financeData.firebaseSync.syncStatus() === 'syncing' ? 'Синхронізація...' : (financeData.firebaseSync.syncStatus() === 'error' ? 'Помилка' : 'Вимкнено')) }}
+                                        </span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 font-bold">Зв'язок з Minimalist Dev OS (Firebase devos-59471)</p>
+                                </div>
+                            </div>
+
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" [checked]="financeData.firebaseSync.isSyncEnabled()" (change)="toggleFirebaseSync($event)" class="sr-only peer">
+                                <div class="w-11 h-6 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                            </label>
+                        </div>
+
+                        <p class="text-xs text-slate-300 leading-relaxed mb-6 font-medium relative z-10">
+                            Автоматично транслює поденну аналітику витрат та доходів у ваш персональний DevOS дашборд. Усі оновлення передаються в реальному часі через Firestore.
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-3 mb-6 p-4 rounded-2xl bg-white/5 border border-white/10 relative z-10">
+                            <div>
+                                <span class="text-[9px] font-black uppercase text-slate-400 tracking-wider block">Цільовий проект</span>
+                                <span class="text-xs font-bold text-indigo-200">devos-59471</span>
+                            </div>
+                            <div>
+                                <span class="text-[9px] font-black uppercase text-slate-400 tracking-wider block">Остання синхронізація</span>
+                                <span class="text-xs font-bold text-emerald-300">{{ financeData.firebaseSync.lastSyncedAt() || 'Ще не синхронізовано' }}</span>
+                            </div>
+                        </div>
+
+                        <button (click)="triggerManualSync()" [disabled]="isSyncingNow || !financeData.firebaseSync.isSyncEnabled()"
+                            class="w-full py-3.5 px-4 rounded-2xl bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-white font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 active:scale-98 shadow-lg shadow-indigo-500/25 relative z-10">
+                            <i class="fa-solid fa-arrows-rotate" [ngClass]="{ 'fa-spin': isSyncingNow }"></i>
+                            <span>{{ isSyncingNow ? 'Синхронізація...' : 'Синхронізувати з DevOS зараз' }}</span>
+                        </button>
+                    </div>
+
                     <!-- Monobank -->
                     <div class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100 overflow-hidden relative">
                         <div class="absolute -right-6 -top-6 w-24 h-24 bg-indigo-50 rounded-full blur-2xl"></div>

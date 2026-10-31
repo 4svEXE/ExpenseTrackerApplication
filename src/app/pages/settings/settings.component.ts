@@ -22,6 +22,28 @@ export class SettingsComponent implements OnInit {
   confirmService = inject(ConfirmService);
   supportService = inject(SupportService);
 
+  isSyncingNow = false;
+
+  async triggerManualSync() {
+    this.isSyncingNow = true;
+    try {
+      const ok = await this.financeData.syncToFirebaseNow();
+      if (ok) {
+        this.financeData.toasts.show('Дані успішно синхронізовано з DevOS!', 'success');
+      } else {
+        this.financeData.toasts.show('Помилка синхронізації з DevOS', 'error');
+      }
+    } catch {
+      this.financeData.toasts.show('Не вдалося синхронізувати', 'error');
+    } finally {
+      this.isSyncingNow = false;
+    }
+  }
+
+  toggleFirebaseSync(event: any) {
+    this.financeData.firebaseSync.setSyncEnabled(event.target.checked);
+  }
+
   // Local state for forms
   settings: UserSettings = {
     name: '',

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { FinanceDataService } from '../../../services/finance-data.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
@@ -36,9 +36,9 @@ import { Transaction } from '../../../types/transaction.interface';
         </div>
         
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm whitespace-nowrap" *ngIf="recentTransactions.length > 0; else emptyTxs">
+          <table class="w-full text-left text-sm whitespace-nowrap" *ngIf="recentTransactions().length > 0; else emptyTxs">
             <tbody class="divide-y divide-slate-50">
-              <tr *ngFor="let t of recentTransactions" 
+              <tr *ngFor="let t of recentTransactions(); trackBy: trackByTxId" 
                   (click)="onTransactionClick(t)"
                   class="hover:bg-slate-50/50 transition-colors cursor-pointer group">
                 <td class="py-3 font-bold text-xs md:text-sm" [ngClass]="t.type === 'income' ? 'text-emerald-600' : 'text-slate-800'">
@@ -67,7 +67,7 @@ import { Transaction } from '../../../types/transaction.interface';
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm whitespace-nowrap" *ngIf="activeDebts.length > 0; else emptyDebts">
             <tbody class="divide-y divide-slate-50">
-              <tr *ngFor="let d of activeDebts" class="hover:bg-slate-50/50 transition-colors">
+              <tr *ngFor="let d of activeDebts; trackBy: trackByDebtId" class="hover:bg-slate-50/50 transition-colors">
                 <td class="py-3 font-bold text-xs md:text-sm" [ngClass]="d.amount < 0 ? 'text-rose-600' : 'text-emerald-600'">
                   {{ d.amount > 0 ? '+' : '' }}{{ d.amount | currency:userCurrency:'symbol-narrow':'1.0-0' }}
                 </td>
@@ -129,11 +129,19 @@ export class TransactionsTableComponent {
     this.router.navigate(['/new-transaction', 'categories', t.type || 'expense']);
   }
 
-  get recentTransactions() {
+  trackByTxId(index: number, item: any): string {
+    return item.id || index.toString();
+  }
+
+  trackByDebtId(index: number, item: any): string {
+    return item.id || index.toString();
+  }
+
+  recentTransactions = computed(() => {
     return [...this.transactions()]
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
       .slice(0, 5);
-  }
+  });
 
   get activeDebts() {
     return this.financeData.debts().filter(d => d.amount !== 0);

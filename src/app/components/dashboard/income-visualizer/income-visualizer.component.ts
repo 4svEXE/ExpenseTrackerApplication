@@ -111,10 +111,6 @@ export class IncomeVisualizerComponent {
     return this.financeData.getCurrencySymbol(this.financeData.userSettings().currency);
   }
 
-  get unitSize() {
-    return 1000;
-  }
-
   get planTotal() {
     const plansTotal = this.financeData.getMonthlyIncomePlanTotal();
     if (plansTotal > 0) return plansTotal;
@@ -122,6 +118,21 @@ export class IncomeVisualizerComponent {
     const goalRaw = this.financeData.userSettings().monthlyIncomeGoal || 10000;
     const rateToUser = this.financeData.getExchangeRate('UAH', this.financeData.userSettings().currency);
     return goalRaw * rateToUser;
+  }
+
+  get unitSize() {
+    const total = this.planTotal || 10000;
+    // Target around 10-15 bars, nice rounded numbers (1k, 2k, 5k, 10k, 20k, 50k...)
+    const roughUnit = total / 12;
+    const magnitude = Math.pow(10, Math.floor(Math.log10(roughUnit)));
+    const residual = roughUnit / magnitude;
+    let multiplier = 1;
+    if (residual > 5) {
+      multiplier = 5;
+    } else if (residual > 2) {
+      multiplier = 2;
+    }
+    return Math.max(100, Math.round(multiplier * magnitude));
   }
 
   calculateBars() {
@@ -136,15 +147,15 @@ export class IncomeVisualizerComponent {
       .filter(t => t.type === 'income' && t.date.getMonth() === currentMonth && t.date.getFullYear() === currentYear)
       .reduce((acc, t) => acc + (t.amountUah * rateToUser), 0);
 
-    // 1. Regular Bars (up to Goal)
-    const numBarsRegular = Math.max(1, Math.ceil(incomeGoal / unit));
+    // 1. Regular Bars (up to Goal), capped at reasonable max
+    const numBarsRegular = Math.min(30, Math.max(1, Math.ceil(incomeGoal / unit)));
     this.bars = Array.from({ length: numBarsRegular }, () => ({
       segments: Array.from({ length: 4 }, () => ({ fillPercentage: 0, color: 'transparent' }))
     }));
 
-    // 2. Extra Bars (Surplus)
+    // 2. Extra Bars (Surplus), capped at max 20
     const surplus = Math.max(0, totalActualIncome - incomeGoal);
-    const numBarsExtra = surplus > 0 ? Math.ceil(surplus / unit) : 0;
+    const numBarsExtra = surplus > 0 ? Math.min(20, Math.ceil(surplus / unit)) : 0;
     this.extraBars = Array.from({ length: numBarsExtra }, () => ({
       segments: Array.from({ length: 4 }, () => ({ fillPercentage: 0, color: 'transparent' }))
     }));

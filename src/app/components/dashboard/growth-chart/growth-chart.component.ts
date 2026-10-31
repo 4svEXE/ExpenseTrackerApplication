@@ -56,7 +56,7 @@ import { CommonModule } from '@angular/common';
         </div>
 
         <div class="flex items-end gap-1.5 md:gap-4 h-full relative z-10">
-          <div *ngFor="let month of history(); let last = last" 
+          <div *ngFor="let month of history(); let last = last; trackBy: trackByMonth" 
                class="flex flex-col items-center flex-1 h-full min-w-0">
             
             <!-- Bar Stack -->
@@ -144,6 +144,10 @@ export class GrowthChartComponent {
     const peak = Math.max(...h.map(m => Math.max(m.income, m.expense)), 100);
     return peak * 1.2;
   });
+
+  trackByMonth(index: number, item: any): string {
+    return item.label || index.toString();
+  }
 
   getBarHeight(val: number): number {
     const mv = this.maxVal();

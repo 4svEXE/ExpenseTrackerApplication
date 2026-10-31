@@ -4,6 +4,7 @@ import { AudioService } from './audio.service';
 import { ToastService } from './toast.service';
 import { CurrencyService } from './currency.service';
 import { SettingsService, UserSettings } from './settings.service';
+import { FirebaseSyncService, DailyFinanceSummary } from './firebase-sync.service';
 
 export type { UserSettings };
 
@@ -114,6 +115,7 @@ export class FinanceDataService {
   private audio = inject(AudioService);
   public toasts = inject(ToastService);
   private currencyService = inject(CurrencyService);
+  public firebaseSync = inject(FirebaseSyncService);
 
   userSettings = this.settingsService.userSettings;
 
@@ -199,6 +201,104 @@ export class FinanceDataService {
 
   constructor() {
     this.loadData();
+    this.initFirebaseSyncEffect();
+  }
+
+  private syncDebounceTimer: any = null;
+
+  private initFirebaseSyncEffect() {
+    effect(() => {
+      // Trigger effect when transactions change
+      const txs = this.transactions();
+      if (!txs || txs.length === 0) return;
+
+      if (this.syncDebounceTimer) {
+        clearTimeout(this.syncDebounceTimer);
+      }
+
+      this.syncDebounceTimer = setTimeout(() => {
+        this.syncToFirebaseNow();
+      }, 1200);
+    });
+  }
+
+  public async syncToFirebaseNow(): Promise<boolean> {
+    const txs = this.transactions();
+    const curr = this.userSettings().currency || 'UAH';
+    const rateToUser = this.getExchangeRate('UAH', curr);
+
+    // Calculate daily summaries for the last 30/60 days or all transactions
+    const dailyMap = new Map<string, { income: number; expense: number }>();
+
+    for (const t of txs) {
+      if (!t.date) continue;
+      const d = t.date instanceof Date ? t.date : new Date(t.date);
+      if (isNaN(d.getTime())) continue;
+
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const dateKey = `${yyyy}-${mm}-${dd}`;
+
+      const current = dailyMap.get(dateKey) || { income: 0, expense: 0 };
+      const amountInUserCurr = (t.amountUah || 0) * rateToUser;
+
+      if (t.type === 'income') {
+        current.income += amountInUserCurr;
+      } else {
+        current.expense += amountInUserCurr;
+      }
+      dailyMap.set(dateKey, current);
+    }
+
+    const sortedDates = Array.from(dailyMap.keys()).sort();
+    const dailySummaries: DailyFinanceSummary[] = sortedDates.map(dateKey => {
+      const data = dailyMap.get(dateKey)!;
+      return {
+        date: dateKey,
+        income: Math.round(data.income * 100) / 100,
+        expense: Math.round(data.expense * 100) / 100,
+        net: Math.round((data.income - data.expense) * 100) / 100,
+      };
+    });
+
+    const now = new Date();
+    const currentMonthTxs = txs.filter(t => {
+      const d = t.date instanceof Date ? t.date : new Date(t.date);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    });
+
+    const totalIncomeMonth = Math.round(currentMonthTxs
+      .filter(t => t.type === 'income')
+      .reduce((acc, t) => acc + (t.amountUah || 0) * rateToUser, 0) * 100) / 100;
+
+    const totalExpenseMonth = Math.round(currentMonthTxs
+      .filter(t => t.type === 'expense')
+      .reduce((acc, t) => acc + (t.amountUah || 0) * rateToUser, 0) * 100) / 100;
+
+    const recentTransactions = txs
+      .slice(0, 20)
+      .map(t => {
+        const d = t.date instanceof Date ? t.date : new Date(t.date);
+        return {
+          id: String(t.id),
+          date: d.toISOString().split('T')[0],
+          amount: Math.round((t.amountUah || 0) * rateToUser * 100) / 100,
+          currency: curr,
+          category: t.category || 'Інше',
+          type: t.type,
+          description: t.title || ''
+        };
+      });
+
+    return await this.firebaseSync.publishFinanceData({
+      lastUpdated: new Date().toISOString(),
+      currency: curr,
+      totalIncomeMonth,
+      totalExpenseMonth,
+      dailySummaries,
+      recentTransactions
+    });
   }
 
   private getThemeColor(category: string): string {
