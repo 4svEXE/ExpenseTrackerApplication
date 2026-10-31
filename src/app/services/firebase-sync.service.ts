@@ -85,6 +85,13 @@ export class FirebaseSyncService {
     }
   }
 
+  getFirebaseApp(): FirebaseApp | null {
+    if (!this.app && getApps().length > 0) {
+      this.app = getApps()[0];
+    }
+    return this.app;
+  }
+
   setSyncEnabled(enabled: boolean) {
     this.isSyncEnabled.set(enabled);
     localStorage.setItem(this.SYNC_ENABLED_KEY, enabled ? 'true' : 'false');

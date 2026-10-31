@@ -8,10 +8,13 @@ import { ConfirmService } from '../../services/confirm.service';
 import { SupportService } from '../../services/support.service';
 import { AiConsultantComponent } from '../../components/ui/ai-consultant/ai-consultant.component';
 
+import { AuthService } from '../../services/auth.service';
+import { AuthModalComponent } from '../../components/ui/auth-modal/auth-modal.component';
+
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, AiConsultantComponent],
+  imports: [CommonModule, FormsModule, AiConsultantComponent, AuthModalComponent],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss'
 })
@@ -21,8 +24,23 @@ export class SettingsComponent implements OnInit {
   notification = inject(NotificationService);
   confirmService = inject(ConfirmService);
   supportService = inject(SupportService);
+  authService = inject(AuthService);
 
+  showAuthModal = false;
+  authModalMode: 'login' | 'register' | 'forgot' = 'login';
   isSyncingNow = false;
+
+  openAuth(mode: 'login' | 'register' | 'forgot' = 'login') {
+    this.authModalMode = mode;
+    this.showAuthModal = true;
+  }
+
+  async logout() {
+    if (await this.confirmService.confirm('Вийти з поточного облікового запису?')) {
+      await this.authService.logout();
+      this.financeData.toasts.show('Ви вийшли з акаунта', 'info');
+    }
+  }
 
   async triggerManualSync() {
     this.isSyncingNow = true;
