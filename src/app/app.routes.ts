@@ -22,6 +22,11 @@ export const routes: Routes = [
       import('./pages/settings/settings.component').then((m) => m.SettingsComponent),
   },
   {
+    path: 'shopping',
+    loadComponent: () =>
+      import('./pages/shopping/shopping.component').then((m) => m.ShoppingComponent),
+  },
+  {
     path: 'new-transaction',
     redirectTo: 'new-transaction/categories/income',
   },
