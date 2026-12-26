@@ -62,16 +62,21 @@ import { CommonModule } from '@angular/common';
       <div class="mt-6 pt-5 border-t border-slate-100 space-y-2">
         <div class="flex items-center justify-between text-xs font-bold">
           <span class="text-slate-600 uppercase tracking-wider text-[10px]">Витрати за місяць</span>
-          <span class="text-slate-900 font-black">
+          <span class="font-black" [ngClass]="isOverIncome() ? 'text-rose-600' : 'text-slate-900'">
             {{ actualExpenses() | number:'1.0-0' }} {{ userCurrencySymbol() }}
             <span class="text-slate-400 font-semibold">({{ expensePercentage() | number:'1.0-0' }}% від цілі)</span>
           </span>
         </div>
         <div class="h-3 w-full bg-slate-200/80 rounded-full overflow-hidden">
           <div
-            class="h-full bg-amber-500 rounded-full transition-all duration-700 ease-out"
+            class="h-full rounded-full transition-all duration-700 ease-out"
+            [ngClass]="isOverIncome() ? 'bg-rose-500' : 'bg-amber-500'"
             [style.width.%]="clampedExpensePercentage()">
           </div>
+        </div>
+        <div *ngIf="projectedExpenses() > 0" class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+          <span>Прогноз до кінця місяця (за темпом):</span>
+          <span class="font-bold text-slate-700">~{{ projectedExpenses() | number:'1.0-0' }} {{ userCurrencySymbol() }}</span>
         </div>
       </div>
     </div>
@@ -113,6 +118,17 @@ export class IncomeVisualizerComponent {
   });
 
   clampedExpensePercentage = computed(() => Math.min(100, Math.max(0, this.expensePercentage())));
+
+  isOverIncome = computed(() => this.actualExpenses() > this.actualIncome() && this.actualExpenses() > 0);
+
+  projectedExpenses = computed(() => {
+    const spent = this.actualExpenses();
+    if (spent <= 0) return 0;
+    const now = new Date();
+    const dayOfMonth = Math.max(1, now.getDate());
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    return (spent / dayOfMonth) * daysInMonth;
+  });
 
   surplus = computed(() => Math.max(0, this.actualIncome() - this.planTotal()));
 }

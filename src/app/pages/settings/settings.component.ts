@@ -77,6 +77,7 @@ export class SettingsComponent implements OnInit {
     notificationTime: '20:00',
     notificationText: 'Час заповнити витрати! 💸',
     gamificationEnabled: true,
+    showFrogButton: true,
     supportDonationReminder: true,
     coins: 0,
     avatarUrl: '',

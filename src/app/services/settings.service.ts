@@ -14,6 +14,7 @@ export interface UserSettings {
     notificationTime?: string; // HH:mm
     notificationText?: string;
     gamificationEnabled?: boolean;
+    showFrogButton?: boolean;
     showPlanPostTransaction?: boolean;
     supportDonationReminder?: boolean;
     eventsEnabled?: boolean;
@@ -47,6 +48,7 @@ export class SettingsService {
         notificationTime: '20:00',
         notificationText: 'Час заповнити витрати! 💸',
         gamificationEnabled: true,
+        showFrogButton: true,
         showPlanPostTransaction: false,
         supportDonationReminder: true,
         eventsEnabled: true,

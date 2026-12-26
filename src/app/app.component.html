@@ -10,5 +10,5 @@
   <app-confirm-dialog />
   <app-support-modal />
   <app-gamification-modal />
-  <app-frog-float-button />
+  <app-frog-float-button *ngIf="financeData.userSettings().showFrogButton !== false" />
 </div>
