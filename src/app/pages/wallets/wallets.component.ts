@@ -11,23 +11,41 @@ import { ConfirmService } from '../../services/confirm.service';
   standalone: true,
   imports: [CommonModule, FormsModule, AccountsListComponent, SubscriptionsListComponent],
   template: `
-    <div class="wallets-wrapper min-h-screen bg-slate-50/50 p-2 md:p-8 font-sans pb-24 pt-10">
+    <div class="wallets-wrapper min-h-screen bg-slate-50/50 p-3 md:p-8 font-sans pb-28 pt-16 md:pt-20">
       <div class="max-w-[1200px] mx-auto space-y-6 md:space-y-8 pb-10">
-        <div class="flex items-center gap-3 mb-6 md:mb-10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 md:mb-8">
           <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
-            <i class="fa-solid fa-wallet text-neutral-400"></i>
+            <i class="fa-solid fa-wallet text-slate-400"></i>
             Гаманці та Підписки
           </h2>
-          <div class="h-px bg-slate-200 flex-1"></div>
+
+          <!-- Mobile-First Segmented Tabs -->
+          <div class="inline-flex bg-slate-200/70 p-1 rounded-2xl self-start sm:self-auto w-full sm:w-auto">
+            <button (click)="activeTab.set('cards')"
+                    class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition-all"
+                    [ngClass]="activeTab() === 'cards' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'">
+              Картки
+            </button>
+            <button (click)="activeTab.set('plans')"
+                    class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition-all"
+                    [ngClass]="activeTab() === 'plans' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'">
+              Плани
+            </button>
+            <button (click)="activeTab.set('debts')"
+                    class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition-all"
+                    [ngClass]="activeTab() === 'debts' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'">
+              Мрії та Борги
+            </button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+        <div *ngIf="activeTab() === 'cards'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
           <app-accounts-list (accountClicked)="editAccount($event)" (addAccountClicked)="openAddAccountModal()"></app-accounts-list>
           <app-subscriptions-list (subscriptionClicked)="editSubscription($event)" (addSubscriptionClicked)="openAddSubscriptionModal()"></app-subscriptions-list>
         </div>
 
         <!-- Керування планами -->
-        <div id="financial-plans" class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100 mt-8">
+        <div *ngIf="activeTab() === 'plans'" id="financial-plans" class="bg-white rounded-3xl p-5 md:p-8 shadow-sm border border-slate-100">
             <h3 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
                 <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-black shadow-sm border border-slate-200">
                   <i class="fa-solid fa-chart-pie"></i>
@@ -121,18 +139,19 @@ import { ConfirmService } from '../../services/confirm.service';
                                     <option value="unexpected">Непередбачені</option>
                                 </select>
                             </div>
-                            <div class="flex items-center justify-end gap-1 pb-1">
-                                <label class="flex items-center gap-2 cursor-pointer mt-5 ml-4 mr-2 pl-2">
+                            <div class="flex items-center justify-end gap-2 pb-1 flex-wrap">
+                                <label class="flex items-center gap-2 cursor-pointer mt-4 mr-auto">
                                     <input type="checkbox" [(ngModel)]="plan.isRecurring" (change)="saveExpensePlans()"
                                         class="w-4 h-4 rounded border-slate-300 text-black focus:ring-black">
-                                    <span class="text-[10px] font-bold text-slate-500 uppercase">Повтор</span>
+                                    <span class="text-[10px] font-bold text-slate-600 uppercase">Повтор</span>
                                 </label>
-                                <button (click)="movePlanToWish(plan)" title="У вішліст"
-                                    class="text-black hover:text-neutral-600 transition-colors p-2 mt-5">
+                                <button (click)="movePlanToWish(plan)"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-200/80 text-slate-700 hover:bg-slate-300/80 transition-colors text-[11px] font-bold mt-4">
                                     <i class="fa-solid fa-gift"></i>
+                                    <span>У вішліст</span>
                                 </button>
-                                <button (click)="removeExpensePlan(i)"
-                                    class="text-rose-500 hover:text-rose-700 transition-colors p-2 mt-5">
+                                <button (click)="removeExpensePlan(i)" title="Видалити"
+                                    class="text-rose-500 hover:text-rose-700 transition-colors p-2 mt-4">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
@@ -148,7 +167,7 @@ import { ConfirmService } from '../../services/confirm.service';
         </div>
 
         <!-- Вішліст -->
-        <div class="bg-black rounded-3xl p-6 md:p-8 shadow-xl text-white mt-8 relative overflow-hidden">
+        <div *ngIf="activeTab() === 'debts'" class="bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl text-white relative overflow-hidden">
             <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/5 rounded-full blur-3xl"></div>
             
             <div class="flex justify-between items-center mb-6 relative z-10">
@@ -193,9 +212,10 @@ import { ConfirmService } from '../../services/confirm.service';
                                class="w-8 h-8 rounded-lg bg-white/5 text-white/60 hover:bg-white/20 transition-colors flex items-center justify-center">
                                 <i class="fa-solid fa-link text-[10px]"></i>
                             </a>
-                            <button (click)="moveWishToPlan(wish)" title="В план витрат"
-                                    class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/40 transition-colors flex items-center justify-center">
-                                <i class="fa-solid fa-arrow-up"></i>
+                            <button (click)="moveWishToPlan(wish)"
+                                    class="px-2.5 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/35 transition-colors flex items-center gap-1 text-[11px] font-bold">
+                                <i class="fa-solid fa-arrow-up text-[10px]"></i>
+                                <span>У план</span>
                             </button>
                             <button (click)="removeWish(i)"
                                     class="w-8 h-8 rounded-lg bg-white/5 text-white/30 hover:bg-white/20 hover:text-white/60 transition-colors flex items-center justify-center">
@@ -207,63 +227,62 @@ import { ConfirmService } from '../../services/confirm.service';
             </div>
         </div>
 
-        <!-- Борги -->
-        <div class="bg-rose-950 rounded-3xl p-6 md:p-8 shadow-xl text-white mt-8 relative overflow-hidden">
-            <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/5 rounded-full blur-3xl"></div>
-            
-            <div class="flex justify-between items-center mb-6 relative z-10">
-                <h3 class="text-xl font-bold flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-slate-200 shadow-sm border border-white/10">
+        <!-- Борги (Світла контрастна картка з високим контрастом WCAG AA/AAA) -->
+        <div *ngIf="activeTab() === 'debts'" class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-200/80 text-slate-900 mt-6 relative overflow-hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold flex items-center gap-3 text-slate-900">
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 shadow-sm border border-slate-200">
                       <i class="fa-solid fa-hand-holding-dollar"></i>
                     </div>
                     Борги та Позики
                 </h3>
                 <button (click)="addDebt()"
-                    class="bg-white text-rose-950 px-4 py-2 rounded-xl text-xs font-bold hover:bg-slate-100 transition-all flex items-center gap-2">
+                    class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-slate-800 transition-all flex items-center gap-2">
                     <i class="fa-solid fa-plus text-[10px]"></i> Додати запис
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div *ngFor="let debt of debts(); let i = index" 
-                     [ngClass]="debt.amount < 0 ? 'bg-rose-50/10 border-rose-500/20' : 'bg-emerald-50/10 border-emerald-500/20'"
-                     class="backdrop-blur-md p-4 rounded-2xl border flex flex-col gap-3 group transition-all">
+                     [ngClass]="debt.amount < 0 ? 'bg-rose-50/70 border-rose-200' : 'bg-emerald-50/70 border-emerald-200'"
+                     class="p-4 rounded-2xl border flex flex-col gap-3 group transition-all">
                     
                     <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 flex-1">
-                            <i class="fa-solid" [ngClass]="debt.amount < 0 ? 'fa-arrow-left text-rose-400' : 'fa-arrow-right text-emerald-400'"></i>
+                        <div class="flex items-center gap-2 flex-1 min-w-0">
+                            <i class="fa-solid" [ngClass]="debt.amount < 0 ? 'fa-arrow-left text-rose-600' : 'fa-arrow-right text-emerald-600'"></i>
                             <input [(ngModel)]="debt.name" placeholder="Хто?"
                                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
-                               class="bg-transparent border-none text-white font-bold placeholder:text-white/40 focus:ring-0 p-0 text-sm flex-1">
+                               class="bg-transparent border-none text-slate-900 font-bold placeholder:text-slate-400 focus:ring-0 p-0 text-sm flex-1 min-w-0">
                         </div>
                         <button (click)="toggleDebtType(i)" 
-                                class="text-[9px] font-black px-2 py-1 rounded-lg uppercase tracking-widest border transition-all active:scale-95"
-                                [ngClass]="debt.amount < 0 ? 'bg-rose-500/20 border-rose-500/50 text-rose-200' : 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200'">
+                                class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wider border transition-all active:scale-95 shrink-0"
+                                [ngClass]="debt.amount < 0 ? 'bg-rose-100 border-rose-300 text-rose-800' : 'bg-emerald-100 border-emerald-300 text-emerald-800'">
                             {{ debt.amount < 0 ? 'Я винен' : 'Мені винні' }}
                         </button>
                     </div>
                     
-                    <div class="flex items-center justify-between mt-auto pt-2 border-t border-white/5">
+                    <div class="flex items-center justify-between mt-auto pt-2 border-t border-slate-200/70 gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] text-white/50 font-bold uppercase">Сума:</span>
-                            <div class="flex items-center bg-black/20 rounded-lg px-2">
+                            <span class="text-[10px] text-slate-500 font-bold uppercase">Сума:</span>
+                            <div class="flex items-center bg-white rounded-lg px-2 border border-slate-200">
                                 <input type="number" [ngModel]="Math.abs(debt.amount)" 
                                        (ngModelChange)="updateDebtAmount(i, $event)"
                                        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
-                                       class="bg-transparent border-none text-white font-black p-1 w-20 text-sm focus:ring-0">
+                                       class="bg-transparent border-none text-slate-900 font-black p-1 w-20 text-sm focus:ring-0">
                                 <select [ngModel]="debt.currency || 'UAH'" (ngModelChange)="updateDebtCurrency(i, $event)"
-                                        class="bg-transparent border-none text-white/60 font-bold text-[10px] focus:ring-0 cursor-pointer p-1 w-14">
-                                  <option *ngFor="let c of currencies" [value]="c" class="bg-slate-800 text-white">{{ c }}</option>
+                                        class="bg-transparent border-none text-slate-700 font-bold text-[10px] focus:ring-0 cursor-pointer p-1 w-14">
+                                  <option *ngFor="let c of currencies" [value]="c" class="bg-white text-slate-900">{{ c }}</option>
                                 </select>
                             </div>
                         </div>
-                        <div class="flex gap-1">
-                            <button (click)="payoffDebt(i)" title="Виконати борг"
-                                    class="w-8 h-8 rounded-lg bg-white/10 text-emerald-400 hover:bg-emerald-500/20 transition-all flex items-center justify-center active:scale-90">
-                                <i class="fa-solid fa-arrow-up"></i>
+                        <div class="flex gap-1.5">
+                            <button (click)="payoffDebt(i)"
+                                    class="px-2.5 h-8 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition-all flex items-center gap-1 text-[11px] font-bold active:scale-95">
+                                <i class="fa-solid fa-check text-[10px]"></i>
+                                <span>Погасити</span>
                             </button>
                             <button (click)="removeDebt(i)" title="Видалити"
-                                    class="w-8 h-8 rounded-lg bg-white/5 text-white/30 hover:bg-white/20 hover:text-white/60 transition-colors flex items-center justify-center">
+                                    class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 transition-colors flex items-center justify-center">
                                 <i class="fa-solid fa-trash-can text-xs"></i>
                             </button>
                         </div>
@@ -271,8 +290,8 @@ import { ConfirmService } from '../../services/confirm.service';
                 </div>
 
                 <div *ngIf="debts().length === 0" 
-                     class="col-span-full py-12 text-center bg-white/5 rounded-2xl border border-dashed border-white/10">
-                    <p class="text-white/40 text-sm font-bold">Боргів немає. Ви вільні як вітер! 🕊️</p>
+                     class="col-span-full py-10 px-4 text-center bg-emerald-50 rounded-2xl border border-emerald-200/80">
+                    <p class="text-emerald-900 text-sm font-bold">Боргів немає. Ви вільні як вітер! 🕊️</p>
                 </div>
             </div>
         </div>
@@ -433,6 +452,7 @@ import { ConfirmService } from '../../services/confirm.service';
 })
 export class WalletsComponent implements OnInit {
   Math = Math;
+  activeTab = signal<'cards' | 'plans' | 'debts'>('cards');
   financeData = inject(FinanceDataService);
   confirmService = inject(ConfirmService);
 

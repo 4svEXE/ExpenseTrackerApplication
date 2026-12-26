@@ -49,27 +49,27 @@ import { CommonModule } from '@angular/common';
       </div>
       
       <!-- Chart Area -->
-      <div class="relative h-48 md:h-64 mt-4 w-full px-2">
+      <div class="relative h-48 md:h-64 mt-4 w-full px-1 pr-3">
         <!-- Grid horizontal lines -->
         <div class="absolute inset-x-0 top-0 bottom-8 flex flex-col justify-between pointer-events-none opacity-50">
           <div *ngFor="let i of [1,2,3,4,5]" class="w-full h-px border-t border-dashed border-slate-200"></div>
         </div>
 
-        <div class="flex items-end gap-1.5 md:gap-4 h-full relative z-10">
-          <div *ngFor="let month of history(); let last = last; trackBy: trackByMonth" 
+        <div class="flex items-end gap-1 md:gap-3 h-full relative z-10">
+          <div *ngFor="let month of history(); let i = index; let last = last; trackBy: trackByMonth" 
                class="flex flex-col items-center flex-1 h-full min-w-0">
             
             <!-- Bar Stack -->
             <div class="flex-1 w-full flex items-end justify-center gap-0.5 md:gap-1 relative group py-2">
               
               <!-- Growth Indicator Popover -->
-              <div class="absolute -top-10 left-1/2 -translate-x-1/2 z-30 transition-all duration-500 pointer-events-none"
-                   [ngClass]="last ? 'opacity-100 scale-100' : 'opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-105'">
-                <div class="px-2 py-1 rounded-xl shadow-2xl border border-white/50 backdrop-blur-md whitespace-nowrap"
+              <div class="absolute -top-9 z-30 transition-all duration-500 pointer-events-none"
+                   [ngClass]="last ? 'right-0 opacity-100 scale-100' : 'left-1/2 -translate-x-1/2 opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-105'">
+                <div class="px-2 py-1 rounded-xl shadow-lg border border-white/50 backdrop-blur-md whitespace-nowrap"
                      [ngClass]="month.net >= 0 ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'">
                   <div class="text-[9px] font-black leading-none">{{ month.netK }}k</div>
-                  <div class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-2 h-2 rotate-45"
-                       [ngClass]="month.net >= 0 ? 'bg-emerald-500' : 'bg-rose-500'"></div>
+                  <div class="absolute bottom-0 translate-y-1/2 w-2 h-2 rotate-45"
+                       [ngClass]="[month.net >= 0 ? 'bg-emerald-500' : 'bg-rose-500', last ? 'right-2' : 'left-1/2 -translate-x-1/2']"></div>
                 </div>
               </div>
 
@@ -90,9 +90,9 @@ import { CommonModule } from '@angular/common';
             </div>
 
             <!-- Month Label -->
-            <div class="h-8 flex items-center">
-              <span class="text-[9px] font-black uppercase tracking-tighter" 
-                    [ngClass]="last ? 'text-slate-900 scale-110' : 'text-slate-400'">
+            <div class="h-8 flex items-center justify-center w-full overflow-hidden">
+              <span class="text-[8px] md:text-[9px] font-black uppercase tracking-tighter truncate" 
+                    [ngClass]="[last ? 'text-slate-900' : 'text-slate-400', (history().length > 6 && !last && i % 2 !== 0) ? 'hidden sm:inline' : '']">
                 {{ month.label }}
               </span>
             </div>

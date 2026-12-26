@@ -195,7 +195,7 @@ export class GamificationService {
         const y = now.getFullYear();
 
         // Check Monthly Income Goal
-        const goal = Number(this.financeData.userSettings().monthlyIncomeGoal) || 0;
+        const goal = this.financeData.getEffectiveMonthlyIncomeGoal();
         const totalFactIncome = this.financeData.getMonthlyIncomeFactTotal();
         const goalPeriod = `goal-${m}-${y}`;
 

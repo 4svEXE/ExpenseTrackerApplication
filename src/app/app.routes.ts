@@ -12,6 +12,11 @@ export const routes: Routes = [
       import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
   },
   {
+    path: 'analytics',
+    loadComponent: () =>
+      import('./pages/analytics/analytics.component').then((m) => m.AnalyticsComponent),
+  },
+  {
     path: 'wallets',
     loadComponent: () =>
       import('./pages/wallets/wallets.component').then((m) => m.WalletsComponent),
@@ -20,11 +25,6 @@ export const routes: Routes = [
     path: 'settings',
     loadComponent: () =>
       import('./pages/settings/settings.component').then((m) => m.SettingsComponent),
-  },
-  {
-    path: 'shopping',
-    loadComponent: () =>
-      import('./pages/shopping/shopping.component').then((m) => m.ShoppingComponent),
   },
   {
     path: 'new-transaction',

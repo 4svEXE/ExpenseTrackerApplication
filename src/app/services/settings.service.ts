@@ -34,7 +34,7 @@ export class SettingsService {
     private readonly SETTINGS_KEY = 'userSettings';
 
     userSettings = signal<UserSettings>({
-        name: 'Без імені',
+        name: '',
         monthlyIncomeGoal: 14000,
         currency: 'UAH',
         soundEnabled: true,

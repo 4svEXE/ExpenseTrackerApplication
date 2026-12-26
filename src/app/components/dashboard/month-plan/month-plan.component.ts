@@ -62,9 +62,9 @@ import { RouterModule } from '@angular/router';
                   {{ p.factAmount | currency:userCurrency:'symbol-narrow':'1.0-0' }} / {{ p.amount | currency:userCurrency:'symbol-narrow':'1.0-0' }}
                 </div>
                 <!-- Optional overspending visual cue -->
-                <div class="text-xs md:text-sm font-bold mt-0.5 flex items-center justify-between" [ngClass]="p.amount && p.factAmount > p.amount ? 'text-rose-600' : 'text-slate-600'">
-                  <span>{{ p.amount ? (p.factAmount / p.amount * 100) : 0 | number:'1.0-2' }}%</span>
-                  <span *ngIf="p.amount && p.factAmount < p.amount" class="text-[9px] opacity-70">
+                <div class="text-xs md:text-sm font-bold mt-0.5 flex items-center justify-end gap-2 flex-wrap" [ngClass]="p.amount && p.factAmount > p.amount ? 'text-rose-600' : 'text-slate-600'">
+                  <span>{{ p.amount ? (p.factAmount / p.amount * 100) : 0 | number:'1.0-0' }}%</span>
+                  <span *ngIf="p.amount && p.factAmount < p.amount" class="text-[10px] font-medium text-slate-500 whitespace-nowrap">
                     Залишилось: {{ (p.amount - p.factAmount) | currency:userCurrency:'symbol-narrow':'1.0-0' }}
                   </span>
                 </div>

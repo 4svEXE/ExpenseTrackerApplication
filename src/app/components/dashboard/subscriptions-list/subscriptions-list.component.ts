@@ -14,7 +14,7 @@ import { CommonModule } from '@angular/common';
             <i class="fa-solid fa-repeat text-indigo-500"></i>
             Активні підписки
           </h3>
-          <p class="text-[11px] text-slate-400 font-medium">Регулярні платежі • Наведіть на картку для деталей</p>
+          <p class="text-[11px] text-slate-400 font-medium">Регулярні платежі • Торкніться картки для деталей</p>
         </div>
         <button (click)="addSubscriptionClicked.emit()" class="w-9 h-9 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-black hover:text-white transition-all active:scale-95 shadow-sm">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
@@ -25,33 +25,51 @@ import { CommonModule } from '@angular/common';
         <div *ngFor="let s of subscriptions()" class="flip-card cursor-pointer" (click)="onSubscriptionClick(s)">
           <div class="flip-card-inner">
             <!-- FRONT -->
-            <div class="flip-card-front" [style.background]="getSubGradient(s.name)">
-              <p class="heading_8264 uppercase">{{ getPeriodLabel(s.period) }}</p>
-              
-              <!-- Brand Logo / Monogram -->
-              <div class="logo-sub flex items-center justify-center font-black text-xs">
-                {{ s.name.slice(0, 2).toUpperCase() }}
+            <div class="flip-card-front p-4 flex flex-col justify-between text-left" [style.background]="getSubGradient(s.name)">
+              <!-- Top Row: Chip + Period & Status -->
+              <div class="flex items-center justify-between w-full">
+                <svg class="w-7 h-5 shrink-0" viewBox="0 0 36 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0.5" y="0.5" width="35" height="25" rx="4.5" fill="url(#subChipGrad)" stroke="#d4af37" stroke-opacity="0.6"/>
+                  <path d="M0.5 9.5H11.5M24.5 9.5H35.5M0.5 16.5H11.5M24.5 16.5H35.5M11.5 0.5V25.5M24.5 0.5V25.5M11.5 13H24.5" stroke="#8a6d1c" stroke-opacity="0.55" stroke-width="1"/>
+                  <defs>
+                    <linearGradient id="subChipGrad" x1="0" y1="0" x2="36" y2="26" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#f7e08a"/>
+                      <stop offset="0.5" stop-color="#e5b94c"/>
+                      <stop offset="1" stop-color="#b88921"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+
+                <div class="flex items-center gap-2">
+                  <span class="text-[8px] font-extrabold tracking-[0.18em] text-white/80 uppercase">{{ getPeriodLabel(s.period) }}</span>
+                  <div class="flex items-center gap-1 bg-black/30 px-2 py-0.5 rounded-full backdrop-blur-sm">
+                    <span class="w-1.5 h-1.5 rounded-full" [ngClass]="getDaysLeft(s.nextPaymentDate) <= 3 ? 'bg-rose-400 animate-pulse' : 'bg-emerald-400'"></span>
+                    <span class="text-[9px] font-mono text-white/90">{{ getDaysLeft(s.nextPaymentDate) }}d</span>
+                  </div>
+                </div>
               </div>
 
-              <!-- Chip -->
-              <svg version="1.1" class="chip" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="30px" height="30px" viewBox="0 0 50 50">
-                <image width="50" height="50" x="0" y="0" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAAp4XiDAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAB6VBMVEUAAACNcTiVeUKVeUOYfEaafEeUeUSYfEWZfEaykleyklaXe0SWekSZZjOYfEWYe0WXfUWXe0WcgEicfkiXe0SVekSXekSWekKYe0a9nF67m12ZfUWUeEaXfESVekOdgEmVeUWWekSniU+VeUKVeUOrjFKYfEWliE6WeESZe0GSe0WYfES7ml2Xe0WXeESUeEOWfEWcf0eWfESXe0SXfEWYekSVeUKXfEWxklawkVaZfEWWekOUekOWekSYfESZe0eXekWYfEWZe0WZe0eVeUSWeETAnmDCoWLJpmbxy4P1zoXwyoLIpWbjvXjivnjgu3bfu3beunWvkFWxkle/nmDivXiWekTnwXvkwHrCoWOuj1SXe0TEo2TDo2PlwHratnKZfEbQrWvPrWuafUfbt3PJp2agg0v0zYX0zYSfgkvKp2frxX7mwHrlv3rsxn/yzIPgvHfduXWXe0XuyIDzzISsjVO1lVm0lFitjVPzzIPqxX7duna0lVncuHTLqGjvyIHeuXXxyYGZfUayk1iyk1e2lln1zYTEomO2llrbtnOafkjFpGSbfkfZtXLhvHfkv3nqxH3mwXujhU3KqWizlFilh06khk2fgkqsjlPHpWXJp2erjVOhg0yWe0SliE+XekShhEvAn2D///+gx8TWAAAARnRSTlMACVCTtsRl7Pv7+vxkBab7pZv5+ZlL/UnU/f3SJCVe+Fx39naA9/75XSMh0/3SSkia+pil/KRj7Pr662JPkrbP7OLQ0JFOijI1MwAAAAFiS0dEorDd34wAAAAJcEhZcwAACxMAAAsTAQCanBgAAAAHdElNRQfnAg0IDx2lsiuJAAACLElEQVRIx2NgGAXkAUYmZhZWPICFmYkRVQcbOwenmzse4MbFzc6DpIGXj8PD04sA8PbhF+CFaxEU8iWkAQT8hEVgOkTF/InR4eUVICYO1SIhCRMLDAoKDvFDVhUaEhwUFAjjSUlDdMiEhcOEItzdI6OiYxA6YqODIt3dI2DcuDBZsBY5eVTr4xMSYcyk5BRUOXkFsBZFJTQnp6alQxgZmVloUkrKYC0qqmji2WE5EEZuWB6alKoKdi35YQUQRkFYPpFaCouKIYzi6EDitJSUlsGY5RWVRGjJLyxNy4ZxqtIqqvOxaVELQwZFZdkIJVU1RSiSalAt6rUwUBdWG1CP6pT6gNqwOrgCdQyHNYR5YQFhDXj8MiK1IAeyN6aORiyBjByVTc0FqBoKWpqwRCVSgilOaY2OaUPw29qjOzqLvTAchpos47u6EZyYnngUSRwpuTe6D+6qaFQdOPNLRzOM1dzhRZyW+CZouHk3dWLXglFcFIflQhj9YWjJGlZcaKAVSvjyPrRQ0oQVKDAQHlYFYUwIm4gqExGmBSkutaVQJeomwViTJqPK6OhCy2Q9sQBk8cY0DxjTJw0lAQWK6cOKfgNhpKK7ZMpUeF3jPa28BCETamiEqJKM+X1gxvWXpoUjVIVPnwErw71nmpgiqiQGBjNzbgs3j1nus+fMndc+Cwm0T52/oNR9lsdCS24ra7Tq1cbWjpXV3sHRCb1idXZ0sGdltXNxRateRwHRAACYHutzk/2I5QAAACV0RVh0ZGF0ZTpjcmVhdGUAMjAyMy0wMi0xM1QwODoxNToyOSswMDowMEUnN7UAAAAldEVYdGRhdGU6bW9kaWZ5ADIwMjMtMDItMTNUMDg6MTU6MjkrMDA6MDA0eo8JAAAAKHRFWHRkYXRlOnRpbWVzdGFtcAAyMDIzLTAyLTEzVDA4OjE1OjI5KzAwOjAwY2+u1gAAAABJRU5ErkJggg=="></image>
-              </svg>
-
-              <!-- Contactless / Status indicator -->
-              <div class="contactless-sub flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full" [ngClass]="getDaysLeft(s.nextPaymentDate) <= 3 ? 'bg-rose-400 animate-pulse' : 'bg-emerald-400'"></span>
-                <span class="text-[9px] font-mono text-white/80">{{ getDaysLeft(s.nextPaymentDate) }}d</span>
+              <!-- Middle Row: Price -->
+              <div class="my-auto pt-1">
+                <p class="font-mono text-lg font-extrabold tracking-wide text-white drop-shadow-sm truncate">
+                  {{ s.price | currency:s.currency:'symbol-narrow':'1.0-2' }}
+                </p>
               </div>
 
-              <!-- Price as card number -->
-              <p class="number font-mono tracking-wider">
-                {{ s.price | currency:s.currency:'symbol-narrow':'1.0-2' }}
-              </p>
+              <!-- Bottom Row: Name, Next Bill & Monogram -->
+              <div class="flex items-end justify-between w-full gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 text-white/60 mb-0.5">
+                    <span class="text-[7px] font-bold uppercase tracking-wider leading-none">NEXT<br>BILL</span>
+                    <span class="font-mono text-[10px] font-bold text-white/85">{{ s.nextPaymentDate | date:'MM/yy' }}</span>
+                  </div>
+                  <p class="text-[10px] font-bold tracking-wider text-white/90 truncate uppercase">{{ s.name }}</p>
+                </div>
 
-              <p class="valid_thru">NEXT BILL</p>
-              <p class="date_8264 font-mono">{{ s.nextPaymentDate | date:'MM/yy' }}</p>
-              <p class="name tracking-wide truncate max-w-[140px]">{{ s.name | uppercase }}</p>
+                <div class="w-8 h-8 rounded-lg bg-white/15 border border-white/25 backdrop-blur-sm flex items-center justify-center font-black text-xs text-white shrink-0">
+                  {{ s.name.slice(0, 2).toUpperCase() }}
+                </div>
+              </div>
             </div>
 
             <!-- BACK -->
@@ -89,85 +107,11 @@ import { CommonModule } from '@angular/common';
 
     .flip-card {
       background-color: transparent;
-      width: 240px;
-      height: 154px;
+      width: 248px;
+      height: 156px;
       perspective: 1000px;
       color: white;
       user-select: none;
-    }
-
-    .heading_8264 {
-      position: absolute;
-      letter-spacing: .2em;
-      font-size: 0.5em;
-      top: 2em;
-      left: 17em;
-      font-weight: 800;
-      color: rgba(255, 255, 255, 0.85);
-    }
-
-    .logo-sub {
-      position: absolute;
-      top: 5.5em;
-      right: 1.5em;
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(4px);
-    }
-
-    .chip {
-      position: absolute;
-      top: 2.3em;
-      left: 1.5em;
-    }
-
-    .contactless-sub {
-      position: absolute;
-      top: 2.2em;
-      right: 1.5em;
-      background: rgba(0, 0, 0, 0.3);
-      padding: 0.15em 0.5em;
-      border-radius: 999px;
-      backdrop-filter: blur(4px);
-    }
-
-    .number {
-      position: absolute;
-      font-weight: 800;
-      font-size: .85em;
-      top: 7.2em;
-      left: 1.2em;
-      letter-spacing: 0.05em;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
-    }
-
-    .valid_thru {
-      position: absolute;
-      font-weight: bold;
-      top: 635.8em;
-      font-size: .01em;
-      left: 140.3em;
-    }
-
-    .date_8264 {
-      position: absolute;
-      font-weight: bold;
-      font-size: 0.5em;
-      top: 13.6em;
-      left: 2.5em;
-      color: rgba(255, 255, 255, 0.8);
-    }
-
-    .name {
-      position: absolute;
-      font-weight: bold;
-      font-size: 0.55em;
-      top: 15.5em;
-      left: 2.2em;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
     }
 
     .strip {
@@ -240,8 +184,10 @@ import { CommonModule } from '@angular/common';
       transform-style: preserve-3d;
     }
 
-    .flip-card:hover .flip-card-inner {
-      transform: rotateY(180deg);
+    @media (hover: hover) and (pointer: fine) {
+      .flip-card:hover .flip-card-inner {
+        transform: rotateY(180deg);
+      }
     }
 
     .flip-card-front, .flip-card-back {

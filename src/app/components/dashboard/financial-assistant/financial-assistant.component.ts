@@ -23,7 +23,7 @@ import { MonthlyStatementComponent } from '../monthly-statement/monthly-statemen
             <img [src]="financeData.userSettings().avatarUrl" alt="U" class="w-full h-full object-cover" />
           </div>
           <i class="fa-solid fa-user-circle opacity-50" *ngIf="!financeData.userSettings().avatarUrl"></i>
-          Привіт, {{ userName() }}!
+          {{ greetingText() }}
           
           <button (click)="showMonthlyStatement.set(true)" 
                   class="ml-auto w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 flex items-center justify-center transition-all group active:scale-95"
@@ -91,14 +91,17 @@ export class FinancialAssistantComponent {
   currentDate = new Date();
   showMonthlyStatement = signal(false);
 
-  userName = computed(() => this.financeData.userSettings().name);
+  userName = computed(() => {
+    const raw = (this.financeData.userSettings().name || '').trim();
+    return raw && raw !== 'Без імені' ? raw : '';
+  });
+  greetingText = computed(() => {
+    const name = this.userName();
+    return name ? `Привіт, ${name}!` : 'Привіт!';
+  });
   userCurrency = computed(() => this.financeData.userSettings().currency);
 
-  planTotal = computed(() => {
-    const plansTotal = this.financeData.getMonthlyIncomePlanTotal();
-    const goal = Number(this.financeData.userSettings().monthlyIncomeGoal) || 0;
-    return Math.max(plansTotal, goal);
-  });
+  planTotal = computed(() => this.financeData.getEffectiveMonthlyIncomeGoal());
 
   factTotal = computed(() => this.financeData.getMonthlyIncomeFactTotal());
   totalBalance = computed(() => this.financeData.totalBalance());

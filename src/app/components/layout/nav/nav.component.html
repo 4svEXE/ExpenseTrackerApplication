@@ -1,43 +1,46 @@
-<section class="w-full m-auto flex justify-center">
-  <nav id="navbody" class="w-full md:w-[320px] px-8">
+<section class="w-full flex justify-center">
+  <nav id="navbody" class="w-full md:w-[440px] md:rounded-t-3xl px-4">
     <ul class="ul">
       <li class="li">
-        <a routerLink="/dashboard" routerLinkActive="active">
-          <i class="fa-solid fa-chart-pie nav-icon"></i>
-        </a>
-      </li>
-      <li class="li">
-        <a routerLink="/home" routerLinkActive="active">
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
           <i class="fa-solid fa-house nav-icon"></i>
+          <span class="nav-label">Огляд</span>
         </a>
       </li>
       <li class="li">
+        <a routerLink="/analytics" routerLinkActive="active" class="nav-link">
+          <i class="fa-solid fa-chart-pie nav-icon"></i>
+          <span class="nav-label">Аналітика</span>
+        </a>
+      </li>
+      <li class="li center-action">
         <div class="expandable-nav" [class.expanded]="isExpanded">
-          <button class="sub-btn income" (click)="navigateTo('income')">
+          <button type="button" class="sub-btn income" (click)="navigateTo('income')" aria-label="Додати дохід">
             <i class="fa-solid fa-plus"></i>
           </button>
-          <button class="sub-btn expense" (click)="navigateTo('expense')">
+          <button type="button" class="sub-btn expense" (click)="navigateTo('expense')" aria-label="Додати витрату">
             <i class="fa-solid fa-minus"></i>
           </button>
 
           <a class="new-transaction" href="javascript:void(0)" (click)="toggleMenu($event)"
-            [class.active-nav]="isExpanded">
-            <span *ngIf="!isExpanded">+</span>
-            <span *ngIf="isExpanded" class="close-icon">&times;</span>
+            [class.active-nav]="isExpanded" aria-label="Додати транзакцію">
+            <i *ngIf="!isExpanded" class="fa-solid fa-plus"></i>
+            <i *ngIf="isExpanded" class="fa-solid fa-xmark"></i>
           </a>
         </div>
       </li>
       <li class="li">
-        <a routerLink="/wallets" routerLinkActive="active">
+        <a routerLink="/wallets" routerLinkActive="active" class="nav-link">
           <i class="fa-solid fa-wallet nav-icon"></i>
+          <span class="nav-label">Гаманці</span>
         </a>
       </li>
       <li class="li">
-        <a routerLink="/settings" routerLinkActive="active">
+        <a routerLink="/settings" routerLinkActive="active" class="nav-link">
           <i class="fa-solid fa-gear nav-icon"></i>
+          <span class="nav-label">Опції</span>
         </a>
       </li>
     </ul>
   </nav>
-
 </section>

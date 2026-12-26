@@ -397,6 +397,15 @@ export class FinanceDataService {
     return this.incomePlans().reduce((s, p) => s + (Number(p.planAmount) || 0), 0);
   }
 
+  getEffectiveMonthlyIncomeGoal(): number {
+    const plansTotal = this.getMonthlyIncomePlanTotal();
+    if (plansTotal > 0) return plansTotal;
+
+    const goalRaw = Number(this.userSettings().monthlyIncomeGoal) || 0;
+    const rateToUser = this.getExchangeRate('UAH', this.userSettings().currency);
+    return goalRaw * rateToUser;
+  }
+
   getTotalExpensesThisMonth(): number {
     const now = new Date();
     const uah = this.transactions()

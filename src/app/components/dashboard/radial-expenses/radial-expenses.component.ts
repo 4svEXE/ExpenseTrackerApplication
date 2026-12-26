@@ -53,7 +53,7 @@ interface CategoryScore {
           <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Всього</span>
             <span class="text-lg font-black text-slate-800">{{ totalExpenses() | number:'1.0-0' }}</span>
-            <span class="text-[10px] font-black text-slate-500">{{ userCurrency() }}</span>
+            <span class="text-[10px] font-black text-slate-500">{{ userCurrencySymbol() }}</span>
           </div>
         </div>
 
@@ -65,7 +65,7 @@ interface CategoryScore {
               <span class="text-sm font-bold text-slate-700 group-hover:text-black transition-colors">{{ seg.category }}</span>
             </div>
             <div class="text-right">
-              <span class="text-xs font-black text-slate-900 block">{{ seg.amount | number:'1.0-0' }} {{ userCurrency() }}</span>
+              <span class="text-xs font-black text-slate-900 block">{{ seg.amount | number:'1.0-0' }} {{ userCurrencySymbol() }}</span>
               <span class="text-[9px] font-bold text-slate-400 uppercase">{{ seg.percentage | number:'1.0-0' }}%</span>
             </div>
           </div>
@@ -95,6 +95,7 @@ export class RadialExpensesComponent {
   private financeData = inject(FinanceDataService);
 
   userCurrency = computed(() => this.financeData.userSettings().currency);
+  userCurrencySymbol = computed(() => this.financeData.getCurrencySymbol(this.userCurrency()));
 
   totalExpenses = computed(() => {
     return this.financeData.getTotalExpensesThisMonth();
